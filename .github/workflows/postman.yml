@@ -1,0 +1,31 @@
+name: Postman API Tests
+
+on: [push, workflow_dispatch]
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Newman
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Run Postman Collection
+        run: |
+          newman run postman_collection.json \
+            -e postman_environment.json \
+            -d data/users.csv \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export report.html
+
+      - name: Upload Report
+        uses: actions/upload-artifact@v3
+        with:
+          name: newman-report
+          path: report.html
